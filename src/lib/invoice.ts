@@ -34,7 +34,9 @@ export const commitInvoice = (inv: Invoice): string => hex(sha256(canonical(inv)
 export function sealInvoice(inv: Invoice, recipients: SealRecipient[]): SealedInvoice {
   if (recipients.length === 0) throw new Error("sealInvoice: at least one recipient is required");
   const aad = new TextEncoder().encode(inv.id);
-  return { envelope: seal({ chainId: CHAIN_ID, purpose: PURPOSE, recipients, plaintext: canonical(inv), aad }), commitment: commitInvoice(inv) };
+  // Keys registered on chain are ML-KEM only; add X25519 (hybrid) only when every recipient has one.
+  const mode = recipients.every((r) => r.x25519PublicKey) ? "hybrid" : "mlkem";
+  return { envelope: seal({ chainId: CHAIN_ID, purpose: PURPOSE, recipients, plaintext: canonical(inv), aad, mode }), commitment: commitInvoice(inv) };
 }
 
 export function openInvoice(sealed: SealedInvoice, keys: SealKeyPair, invoiceId: string): Invoice {
