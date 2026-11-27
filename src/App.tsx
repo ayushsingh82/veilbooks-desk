@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { generateSealKeys, envelopeToText } from "@qorechain/qoreseal";
 import { openInvoice, recipientOf, sealInvoice, type Invoice, type SealedInvoice } from "./lib/invoice";
+import Payroll from "./Payroll";
 import "./App.css";
 
 type Role = "payee" | "auditor" | "stranger";
@@ -8,6 +9,7 @@ type Role = "payee" | "auditor" | "stranger";
 export default function App() {
   // Guest accounts: keys are made in this browser and never leave it.
   const keys = useMemo(() => ({ payee: generateSealKeys(), auditor: generateSealKeys(), stranger: generateSealKeys() }), []);
+  const [tab, setTab] = useState<"invoice" | "payroll">("payroll");
   const [amount, setAmount] = useState("2500000");
   const [memo, setMemo] = useState("November services");
   const [sealed, setSealed] = useState<SealedInvoice | null>(null);
@@ -36,6 +38,12 @@ export default function App() {
       <h1>Veilbooks Desk</h1>
       <p className="tag">Invoices and payroll where only the right person sees the amount.</p>
 
+      <nav className="row">
+        <button className={tab === "payroll" ? "on" : ""} onClick={() => setTab("payroll")}>Payroll run</button>
+        <button className={tab === "invoice" ? "on" : ""} onClick={() => setTab("invoice")}>Single invoice</button>
+      </nav>
+      {tab === "payroll" && <Payroll />}
+      {tab === "invoice" && (<>
       <section>
         <h2>1. Create an invoice</h2>
         <label>Amount (uqor) <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} /></label>
@@ -62,6 +70,7 @@ export default function App() {
           </section>
         </>
       )}
+      </>)}
       <footer>Testnet demo. Part of Veilbooks: settles over Veilbooks Rail.</footer>
     </main>
   );

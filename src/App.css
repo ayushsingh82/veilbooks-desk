@@ -10,3 +10,9 @@ code { word-break: break-all; font-size: 0.8rem; }
 .ok { color: #1a7f37; }
 .no { color: #b42318; }
 footer { color: #888; font-size: 0.8rem; margin-top: 2rem; }
+textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 0.75rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.3rem 0.5rem; border-bottom: 1px solid #8883; }
+.muted { color: #888; font-size: 0.85rem; }
+nav { margin-top: 1rem; }
+button.on { font-weight: 700; border-width: 2px; }
