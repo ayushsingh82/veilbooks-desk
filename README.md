@@ -2,27 +2,60 @@
 
 > Invoices and payroll where only the right person sees the amount.
 
-Part of Veilbooks: business payments with the amounts veiled, safe from quantum attacks.
+Veilbooks Desk is a web app for sending invoices and running payroll with every amount sealed to the recipient's post-quantum encryption key (ML-KEM-1024 with X25519). Employees see their own pay and suppliers see their own invoices. An auditor can be given either the run total or every line.
 
-Sealed invoices and payroll, encrypted to each recipient's post-quantum key.
+## Features
 
-Entry in the QoreChain "Build Before Q-Day" developer fest, category: Encrypted Apps. Apache-2.0.
+- **Single invoices** sealed to the payee, the payer and optionally an auditor. Anyone else, including someone who copies the envelope, cannot open it.
+- **Payroll runs from CSV**: one sealed envelope per person and one commitment for the whole run.
+- **Two audit modes**: total-only (the auditor sees the run total and count) or full (the auditor can re-add every line and verify the total and commitment).
+- **Checks tab**: runs attacks and controls live in the browser, with fresh keys and nothing mocked.
+- **Client-side cryptography**: keys are created in the browser and never leave it.
 
-_Work in progress._
+## Quick start
 
-## Status
-Work in progress for the QoreChain "Build Before Q-Day" developer fest (deadline 2 December 2026). Network: QoreChain testnet `qorechain-diana`.
+Requires Node.js 20 or newer.
 
-## The Veilbooks suite
-| Repo | Role | Category |
-|---|---|---|
-| [veilbooks-rail](https://github.com/ayushsingh82/veilbooks-rail) | Settlement rollup | Protocol Builders |
-| [veilbooks-desk](https://github.com/ayushsingh82/veilbooks-desk) | Sealed invoices and payroll app | Encrypted Apps |
-| [veilbooks-steward](https://github.com/ayushsingh82/veilbooks-steward) | Agent that pays within signed limits | Post-Quantum AI Agents |
-| [veilbooks-core](https://github.com/ayushsingh82/veilbooks-core) | Shared library | not entered |
+```sh
+npm install
+npm run dev     # local app
+npm test        # sealing, payroll, audit and check tests
+npm run build   # production build
+```
 
 ## How it works
-Invoices and payroll runs are sealed with ML-KEM-1024 + X25519 (QoreSeal) to each recipient and, optionally, an auditor. Sealing logic lives in veilbooks-core.
 
-## Licence
-Apache-2.0. AI use is documented in [AI_USAGE.md](AI_USAGE.md).
+- An invoice is canonicalised, hashed (SHA-256) into a public **commitment**, and sealed with QoreSeal to each allowed recipient. The invoice id is bound as authenticated data, so an envelope cannot be replayed under another id.
+- Opening an envelope verifies the commitment, so a tampered or swapped envelope is refused.
+- A payroll run commits to the sorted list of line commitments. A separate summary (total, count, run commitment) is sealed to the auditor only.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `src/lib/invoice.ts` | Sealing, opening, commitments |
+| `src/lib/payroll.ts` | CSV parsing, runs, auditor summary and full audit |
+| `src/lib/checks.ts` | Attack and control checks used by the Checks tab |
+| `src/Payroll.tsx`, `src/Checks.tsx`, `src/App.tsx` | User interface |
+
+## Status and limits
+
+- The sealing, payroll and audit logic is built and tested. Registering encryption keys on the testnet and settling payments through Veilbooks Rail are not yet connected.
+- The demo uses guest keys generated in the browser. Production use needs keys registered on chain.
+- In total-only mode the auditor must trust the operator's total; use full mode to verify it.
+- The envelope size and recipient metadata are visible to observers.
+
+## The Veilbooks suite
+
+| Repository | Role |
+| --- | --- |
+| [veilbooks-rail](https://github.com/ayushsingh82/veilbooks-rail) | Settlement rollup for private business payments |
+| [veilbooks-desk](https://github.com/ayushsingh82/veilbooks-desk) | Sealed invoices and payroll for people and auditors |
+| [veilbooks-steward](https://github.com/ayushsingh82/veilbooks-steward) | Agent that pays invoices within limits the owner signed |
+| [veilbooks-core](https://github.com/ayushsingh82/veilbooks-core) | Shared library: sealing, commitments, key registration |
+
+Veilbooks keeps business payment amounts private, with signatures and encryption designed to remain secure against quantum attacks. It runs on the QoreChain testnet (`qorechain-diana`).
+
+## Licence and AI use
+
+Apache-2.0. See [AI_USAGE.md](AI_USAGE.md) for how AI tools were used.
