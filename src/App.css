@@ -1,0 +1,12 @@
+main { max-width: 640px; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; text-align: left; }
+.tag { color: #666; margin-top: -0.5rem; }
+section { border: 1px solid #8884; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+label { display: block; margin: 0.5rem 0; }
+input { margin-left: 0.5rem; padding: 0.3rem; }
+button { padding: 0.5rem 1rem; margin-right: 0.5rem; cursor: pointer; }
+.row { display: flex; gap: 0.5rem; }
+code { word-break: break-all; font-size: 0.8rem; }
+.env { display: block; }
+.ok { color: #1a7f37; }
+.no { color: #b42318; }
+footer { color: #888; font-size: 0.8rem; margin-top: 2rem; }
