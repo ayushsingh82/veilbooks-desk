@@ -40,7 +40,7 @@ npm run build   # production build
 
 ## Status and limits
 
-- The sealing, payroll and audit logic is built and tested. Registering encryption keys on the testnet and settling payments through Veilbooks Rail are not yet connected.
+- The sealing, payroll and audit logic is built and tested. Registering encryption keys on the testnet and settling payments on-chain are not yet connected. A payroll run can be downloaded as a Rail manifest.
 - The demo uses guest keys generated in the browser. Production use needs keys registered on chain.
 - In total-only mode the auditor must trust the operator's total; use full mode to verify it.
 - The envelope size and recipient metadata are visible to observers.

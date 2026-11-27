@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { generateSealKeys, recipientOf } from "@qorechain/qoreseal";
 import { openInvoice } from "./lib/invoice";
-import { auditFull, buildRun, openSummary, parseCsv, type AuditMode, type PayrollRun } from "./lib/payroll";
+import { auditFull, buildRun, openSummary, parseCsv, toRailManifest, type AuditMode, type PayrollRun } from "./lib/payroll";
 
 const addr = (c: string) => "qor1" + c.repeat(38);
 const SAMPLE = `# name,address,amount in uqor
@@ -12,6 +12,15 @@ Dara,${addr("d")},4000000
 Eli,${addr("e")},2750000`;
 
 const fmt = (u: string) => `${(Number(u) / 1e6).toLocaleString()} QOR`;
+
+function downloadManifest(run: PayrollRun) {
+  const blob = new Blob([JSON.stringify(toRailManifest(run), null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${run.runId}-rail-manifest.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
 export default function Payroll() {
   const [csv, setCsv] = useState(SAMPLE);
@@ -97,7 +106,12 @@ export default function Payroll() {
             {peek && <p className={peek.ok ? "ok" : "no"}><b>{peek.who}:</b> {peek.text}</p>}
           </section>
           <section>
-            <h2>4. Auditor view</h2>
+            <h2>4. Settle on Veilbooks Rail</h2>
+            <p className="muted">Download the run as a payment manifest. Rail seals it for the operator and the auditor, posts its hash, and settles the transfers on its private rollup.</p>
+            <button onClick={() => downloadManifest(run)}>Download Rail manifest (JSON)</button>
+          </section>
+          <section>
+            <h2>5. Auditor view</h2>
             <p>Run total: <b>{fmt(summary.totalUqor)}</b> across {summary.count} payments.</p>
             {mode === "full" ? (
               <>

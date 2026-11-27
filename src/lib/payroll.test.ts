@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { auditFull, buildRun, generateSealKeys, openSummary, parseCsv, recipientOf } from "./payroll";
+import { auditFull, buildRun, generateSealKeys, openSummary, parseCsv, recipientOf, toRailManifest } from "./payroll";
 import { openInvoice } from "./invoice";
 
 const A = "qor1" + "a".repeat(38);
@@ -41,5 +41,16 @@ describe("payroll run", () => {
     const liar = buildRun("r3", "qor1payer", [{ ...lines[0]!, amountUqor: "9" }, lines[1]!], keyFor, recipientOf(aud), "full", 1);
     const mixed = { ...run, summary: liar.summary, runCommitment: run.runCommitment };
     expect(() => openSummary(mixed, aud)).toThrow(); // commitment inside differs from the run's
+  });
+});
+
+describe("toRailManifest", () => {
+  it("carries id, payee and amount for every line and no names", () => {
+    const aKeys = generateSealKeys(), bKeys = generateSealKeys(), audKeys = generateSealKeys();
+    const run = buildRun("r2", "qor1payer", parseCsv(csv), (p) => recipientOf(p === A ? aKeys : bKeys), recipientOf(audKeys), "summary", 1);
+    const m = toRailManifest(run);
+    expect(m.runId).toBe("r2");
+    expect(m.lines.map((l) => l.amountUqor)).toEqual(["2000000", "3000000"]);
+    expect(JSON.stringify(m)).not.toMatch(/Ann|Bob/);
   });
 });

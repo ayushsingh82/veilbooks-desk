@@ -94,3 +94,8 @@ export function auditFull(run: PayrollRun, auditorKeys: SealKeyPair, openLine: (
 }
 
 export { generateSealKeys, recipientOf };
+
+/** The payment run in the shape Veilbooks Rail seals and posts: id, payee and amount per line, nothing else. */
+export function toRailManifest(run: PayrollRun): { runId: string; lines: { invoiceId: string; payee: string; amountUqor: string }[] } {
+  return { runId: run.runId, lines: run.lines.map((l) => ({ invoiceId: l.invoice.id, payee: l.line.payee, amountUqor: l.line.amountUqor })) };
+}
