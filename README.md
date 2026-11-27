@@ -40,7 +40,8 @@ npm run build   # production build
 
 ## Status and limits
 
-- The sealing, payroll and audit logic is built and tested. Registering encryption keys on the testnet and settling payments on-chain are not yet connected. A payroll run can be downloaded as a Rail manifest.
+- The sealing, payroll and audit logic is built and tested. Settling payments on-chain is not yet connected. A payroll run can be downloaded as a Rail manifest.
+- Encryption key registration has run on the testnet: `scripts/register-kem.ts` registered an ML-KEM-1024 key (tx `F4E2E9574C10DD6CE3D32F71DD25D8C780A945DABACA92996B17450D3663931F`) and read it back with Desk's own lookup code.
 - The demo uses guest keys generated in the browser. Production use needs keys registered on chain.
 - In total-only mode the auditor must trust the operator's total; use full mode to verify it.
 - The envelope size and recipient metadata are visible to observers.
