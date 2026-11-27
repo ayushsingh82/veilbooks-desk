@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { generateSealKeys, envelopeToText } from "@qorechain/qoreseal";
 import { openInvoice, recipientOf, sealInvoice, type Invoice, type SealedInvoice } from "./lib/invoice";
 import Payroll from "./Payroll";
+import Checks from "./Checks";
 import "./App.css";
 
 type Role = "payee" | "auditor" | "stranger";
@@ -9,7 +10,7 @@ type Role = "payee" | "auditor" | "stranger";
 export default function App() {
   // Guest accounts: keys are made in this browser and never leave it.
   const keys = useMemo(() => ({ payee: generateSealKeys(), auditor: generateSealKeys(), stranger: generateSealKeys() }), []);
-  const [tab, setTab] = useState<"invoice" | "payroll">("payroll");
+  const [tab, setTab] = useState<"invoice" | "payroll" | "checks">("payroll");
   const [amount, setAmount] = useState("2500000");
   const [memo, setMemo] = useState("November services");
   const [sealed, setSealed] = useState<SealedInvoice | null>(null);
@@ -41,8 +42,10 @@ export default function App() {
       <nav className="row">
         <button className={tab === "payroll" ? "on" : ""} onClick={() => setTab("payroll")}>Payroll run</button>
         <button className={tab === "invoice" ? "on" : ""} onClick={() => setTab("invoice")}>Single invoice</button>
+        <button className={tab === "checks" ? "on" : ""} onClick={() => setTab("checks")}>Checks</button>
       </nav>
       {tab === "payroll" && <Payroll />}
+      {tab === "checks" && <Checks />}
       {tab === "invoice" && (<>
       <section>
         <h2>1. Create an invoice</h2>
