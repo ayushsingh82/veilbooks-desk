@@ -5,7 +5,7 @@ import { fetchKemKey, isQorAddress } from "./lib/chain";
 import Payroll from "./Payroll";
 import Checks from "./Checks";
 import WalletBar, { type WalletState } from "./WalletBar";
-import "./App.css";
+import { Footer, Hero, Navbar, Steps } from "./chrome";
 
 type Role = "payee" | "auditor" | "stranger";
 type Tab = "invoice" | "payroll" | "checks";
@@ -58,17 +58,38 @@ export default function App() {
     }
   }
 
+  const go = (t: Tab) => { setTab(t); document.getElementById("work")?.scrollIntoView({ behavior: "smooth" }); };
   return (
-    <main>
-      <h1>Veilbooks Desk</h1>
-      <p className="tag">Invoices and payroll where only the right person sees the amount.</p>
+    <>
+      <Navbar
+        kind="desk"
+        name="Veilbooks Desk"
+        items={[
+          { label: "Payroll", onClick: () => go("payroll"), active: tab === "payroll" },
+          { label: "Invoice", onClick: () => go("invoice"), active: tab === "invoice" },
+          { label: "Checks", onClick: () => go("checks"), active: tab === "checks" },
+        ]}
+        cta={{ label: "Seal a payroll", onClick: () => go("payroll") }}
+      />
+      <main>
+      <Hero
+        kicker="Invoices and payroll"
+        title="Pay people."
+        accent="Keep the amount between you."
+        lead="Every amount is sealed to the recipient's post-quantum key, in your browser. Employees see their own pay, suppliers see their own invoices, and an auditor sees only what you allow."
+        chips={[{ text: "ML-KEM-1024 + X25519", hot: true }, { text: "Sealed in the browser" }, { text: "Auditor: total or every line" }, { text: "QoreChain testnet" }]}
+      />
+      <Steps
+        steps={[
+          { title: "Seal", text: "Each line is encrypted to one person's key. The chain sees only a commitment." },
+          { title: "Open", text: "The payee opens their own line. A stranger or a colleague is refused." },
+          { title: "Audit", text: "Give the auditor the run total, or every line to re-add and verify." },
+          { title: "Settle", text: "Export the run as a manifest for Veilbooks Rail." },
+        ]}
+      />
+      <div id="work">
       <WalletBar onChange={onWallet} />
 
-      <nav className="row">
-        <button className={tab === "payroll" ? "on" : ""} onClick={() => setTab("payroll")}>Payroll run</button>
-        <button className={tab === "invoice" ? "on" : ""} onClick={() => setTab("invoice")}>Single invoice</button>
-        <button className={tab === "checks" ? "on" : ""} onClick={() => setTab("checks")}>Checks</button>
-      </nav>
       {tab === "payroll" && <Payroll />}
       {tab === "checks" && <Checks />}
       {tab === "invoice" && (
@@ -105,7 +126,17 @@ export default function App() {
           )}
         </>
       )}
-      <footer>Testnet demo. Settles over Veilbooks Rail.</footer>
-    </main>
+      </div>
+      </main>
+      <Footer
+        kind="desk"
+        name="Veilbooks Desk"
+        blurb="Sealed invoices and payroll. Only the right person sees the amount."
+        links={[
+          { title: "Desk", items: [["Payroll run", "#work"], ["Single invoice", "#work"], ["Checks", "#work"]] },
+          { title: "Built on", items: [["QoreChain", "https://qore.host"], ["ML-KEM (NIST FIPS 203)", "https://csrc.nist.gov/pubs/fips/203/final"], ["QoreSeal", "https://www.npmjs.com/package/@qorechain/qoreseal"]] },
+        ]}
+      />
+    </>
   );
 }
