@@ -20,6 +20,10 @@
   <a href="AI_USAGE.md">AI use</a>
 </p>
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="Veilbooks Desk: sealed payroll run with wallet and per-person envelopes" width="880">
+</p>
+
 ---
 
 ## Contents
