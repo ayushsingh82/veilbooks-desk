@@ -6,7 +6,7 @@ import Payroll from "./Payroll";
 import Checks from "./Checks";
 import WalletBar, { type WalletState } from "./WalletBar";
 import Dashboard from "./Dashboard";
-import { Features, Footer, Hero, Navbar, SectionHead, Steps } from "./chrome";
+import { Cta, Features, Footer, Hero, Navbar, SectionHead, Split, Steps, Shell, Flow } from "./chrome";
 
 type Role = "payee" | "auditor" | "stranger";
 type Tab = "invoice" | "payroll" | "checks";
@@ -60,32 +60,39 @@ export default function App() {
   }
 
   const go = (t: Tab) => { setTab(t); };
+  const isApp = typeof window !== "undefined" && window.location.pathname.startsWith("/app");
   return (
     <>
+      {!isApp && (
       <Navbar
-        kind="desk"
-        name="Veilbooks Desk"
-        items={[{ label: "Features", href: "#features" }, { label: "Dashboard", href: "#dashboard" }, { label: "Workspace", href: "#work" }]}
-        cta={{ label: "Open workspace", href: "#work" }}
-      />
+          kind="desk"
+          name="Veilbooks Desk"
+          items={[{ label: "Features", href: "#features" }, { label: "How it works", href: "#how" }]}
+          cta={isApp ? undefined : { label: "Dashboard", href: "/app" }}
+        />
+      )}
+      <Shell isApp={isApp} name="Veilbooks Desk" items={[{ label: "Dashboard", href: "#dashboard", icon: "chart" }, { label: "Workspace", href: "#work", icon: "layers" }]} resources={[["Threat model", "https://github.com/ayushsingh82/veilbooks-desk/blob/main/THREAT_MODEL.md"], ["README", "https://github.com/ayushsingh82/veilbooks-desk#readme"], ["Source", "https://github.com/ayushsingh82/veilbooks-desk"]]}>
       <main>
+      {!isApp && (
+        <>
       <Hero
         kind="desk"
         kicker="Encrypted invoices and payroll"
         title="Pay people."
         accent="Keep the amount between you."
         lead="Every amount is sealed to the recipient's post-quantum key, in your browser. Employees see their own pay, suppliers see their own invoices, and an auditor sees only what you allow."
-        chips={["ML-KEM-1024 + X25519", "Sealed in the browser", "Auditor: total or every line", "QoreChain testnet"]}
+        points={["Sealed in your browser, never uploaded", "Each person opens only their own line", "An auditor sees a total or every line, your choice"]}
         stats={[
           { value: "0", label: "amounts visible on chain" },
           { value: "15", label: "attack checks that must pass" },
           { value: "33", label: "automated tests" },
           { value: "1 file", label: "manifest handed to Rail" },
         ]}
-        primary={{ label: "Seal a payroll run", href: "#work" }}
-        secondary={{ label: "See the dashboard", href: "#dashboard" }}
+        primary={{ label: "Open dashboard", href: "/app" }}
+        secondary={{ label: "See what it does", href: "#features" }}
       />
 
+      <div className="vb-band">
       <SectionHead id="features" eyebrow="What it does" title="Private by default, auditable when you choose" text="Desk keeps pay between the people it concerns, and still lets an auditor prove the books add up." />
       <Features
         items={[
@@ -98,7 +105,9 @@ export default function App() {
         ]}
       />
 
-      <SectionHead eyebrow="How it works" title="From a spreadsheet to sealed payments in four steps" />
+      </div>
+
+      <SectionHead id="how" eyebrow="How it works" title="From a spreadsheet to sealed payments in four steps" />
       <Steps
         steps={[
           { title: "Seal", text: "Each line is encrypted to one person's key. The chain sees only a commitment." },
@@ -108,6 +117,30 @@ export default function App() {
         ]}
       />
 
+      <SectionHead eyebrow="Follow the data" title="From a spreadsheet to the chain" text="Four hand-offs, and the amount is hidden at every one of them." />
+      <Flow
+        nodes={[
+          { icon: "file", title: "Your payroll", text: "A list of names, addresses and amounts." },
+          { icon: "lock", title: "Sealed per person", text: "Each line is encrypted in your browser to one key." },
+          { icon: "eye-off", title: "Hash on chain", text: "Only a commitment is public. No amount, no name." },
+          { icon: "layers", title: "Manifest to Rail", text: "Ids, payees and amounts move on for private settlement." },
+        ]}
+      />
+
+      <SectionHead eyebrow="Under the hood" title="Built so a recording of the chain tells nobody anything" text="Payroll is personal, and a public chain keeps its data forever. Desk makes both true." />
+      <Split
+        points={[
+          { title: "Pay stays personal", text: "Only a hash of each invoice is public. The amount, the name and the memo are sealed to the people who need them." },
+          { title: "Safe against harvest now, decrypt later", text: "Envelopes use ML-KEM-1024 alongside X25519, so ciphertext recorded today stays unreadable to a future quantum computer." },
+          { title: "Auditors verify without seeing everyone", text: "Hand over the run total, or every line so they can re-add the amounts and check the commitment themselves." },
+        ]}
+        spec={[["Encryption", "ML-KEM-1024 + X25519 (QoreSeal)"], ["Commitment", "SHA-256, public"], ["Keys", "Made in your browser, never uploaded"], ["Audit modes", "Total only, or every line"], ["Network", "QoreChain testnet (qorechain-diana)"], ["Hand-off", "JSON manifest for Veilbooks Rail"]]}
+      />
+      <Cta title="See it sealed in your own browser" text="Paste a payroll, seal it and try to open it as the wrong person. It takes under a minute and needs no wallet." label="Open dashboard" href="/app" />
+        </>
+      )}
+      {isApp && (
+        <>
       <SectionHead eyebrow="Dashboard" title="Your payroll at a glance" text="This is a real run, sealed in your browser with fresh keys. The key lookup is live." />
       <Dashboard />
 
@@ -157,16 +190,21 @@ export default function App() {
         </>
       )}
       </div>
+        </>
+      )}
       </main>
+      {!isApp && (
       <Footer
-        kind="desk"
-        name="Veilbooks Desk"
-        blurb="Sealed invoices and payroll. Only the right person sees the amount."
-        links={[
-          { title: "Desk", items: [["Dashboard", "#dashboard"], ["Workspace", "#work"], ["Features", "#features"]] },
-          { title: "Built on", items: [["QoreChain", "https://qore.host"], ["ML-KEM (NIST FIPS 203)", "https://csrc.nist.gov/pubs/fips/203/final"], ["QoreSeal", "https://www.npmjs.com/package/@qorechain/qoreseal"]] },
-        ]}
-      />
+          kind="desk"
+          name="Veilbooks Desk"
+          blurb="Sealed invoices and payroll. Only the right person sees the amount."
+          links={[
+            { title: "Desk", items: [["App", "/app"], ["Features", "/#features"], ["How it works", "/#how"]] },
+            { title: "Built on", items: [["QoreChain", "https://qore.host"], ["ML-KEM (NIST FIPS 203)", "https://csrc.nist.gov/pubs/fips/203/final"], ["QoreSeal", "https://www.npmjs.com/package/@qorechain/qoreseal"]] },
+          ]}
+        />
+      )}
+      </Shell>
     </>
   );
 }

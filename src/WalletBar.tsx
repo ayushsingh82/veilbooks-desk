@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { generateSealKeys, sealKeysFromSeed, type SealKeyPair } from "@qorechain/qoreseal";
-import { available, connect, registerEncryptionKey } from "./wallet/qorex";
-import { fetchBalanceUqor, fetchKemKey, formatQor } from "./lib/chain";
+import { registerEncryptionKey } from "./wallet/qorex";
+import { fetchKemKey } from "./lib/chain";
+import { useWallet } from "./wallet";
 
 export interface WalletState {
   address: string;
@@ -22,24 +23,15 @@ function loadKeys(address: string): SealKeyPair | null {
   }
 }
 
+/** Encryption-key registration for the account connected in the sidebar. Connecting itself lives in the sidebar wallet. */
 export default function WalletBar({ onChange }: { onChange: (w: WalletState | null) => void }) {
-  const [address, setAddress] = useState<string | null>(null);
-  const [balance, setBalance] = useState<string>("");
+  const { address } = useWallet();
   const [keys, setKeys] = useState<SealKeyPair | null>(null);
   const [registered, setRegistered] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    onChange(address ? { address, keys, registered } : null);
-  }, [address, keys, registered, onChange]);
-
   async function refresh(a: string, k: SealKeyPair | null) {
-    try {
-      setBalance(formatQor(await fetchBalanceUqor(a)));
-    } catch {
-      setBalance("unavailable");
-    }
     try {
       const reg = await fetchKemKey(a);
       setRegistered(!!reg && !!k && toHex(reg.mlkemPublicKey) === toHex(k.mlkemPublicKey));
@@ -48,21 +40,20 @@ export default function WalletBar({ onChange }: { onChange: (w: WalletState | nu
     }
   }
 
-  async function doConnect() {
-    setBusy(true);
-    setMsg(null);
-    try {
-      const a = await connect();
-      const k = loadKeys(a);
-      setAddress(a);
-      setKeys(k);
-      await refresh(a, k);
-    } catch (e) {
-      setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) });
-    } finally {
-      setBusy(false);
+  useEffect(() => {
+    if (!address) {
+      setKeys(null);
+      setRegistered(false);
+      return;
     }
-  }
+    const k = loadKeys(address);
+    setKeys(k);
+    void refresh(address, k);
+  }, [address]);
+
+  useEffect(() => {
+    onChange(address ? { address, keys, registered } : null);
+  }, [address, keys, registered, onChange]);
 
   async function doRegister() {
     if (!address) return;
@@ -88,15 +79,12 @@ export default function WalletBar({ onChange }: { onChange: (w: WalletState | nu
 
   return (
     <section>
-      <h2>Wallet</h2>
+      <h2>Encryption key</h2>
       {!address ? (
-        <>
-          <button onClick={doConnect} disabled={busy || !available()}>Connect QoreX</button>
-          {!available() && <p className="muted">QoreX is not detected in this browser. The demo below works without it, using guest keys.</p>}
-        </>
+        <p className="muted">Connect your wallet from the sidebar to register an encryption key, so others can seal invoices to you. The demo below works without it, using guest keys.</p>
       ) : (
         <>
-          <p>Connected: <code>{address}</code> · {balance || "…"}</p>
+          <p>Account: <code>{address}</code></p>
           <p>
             Encryption key: {registered ? <b className="ok">registered on chain</b> : <b className="no">not registered</b>}{" "}
             <button onClick={doRegister} disabled={busy}>{keys ? "Register again" : "Create and register"}</button>
