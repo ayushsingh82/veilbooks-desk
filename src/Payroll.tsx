@@ -4,7 +4,7 @@ import { openInvoice } from "./lib/invoice";
 import { auditFull, buildRun, openSummary, parseCsv, toRailManifest, type AuditMode, type PayrollRun } from "./lib/payroll";
 
 const addr = (c: string) => "qor1" + c.repeat(38);
-const SAMPLE = `# name,address,amount in uqor
+export const SAMPLE = `# name,address,amount in uqor
 Ann,${addr("a")},2000000
 Bob,${addr("b")},3500000
 Chen,${addr("c")},1250000
