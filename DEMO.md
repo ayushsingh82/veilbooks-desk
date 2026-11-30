@@ -1,5 +1,7 @@
 # Demo run-sheet: Veilbooks Desk (about 3 minutes)
 
+Live app: https://veilbooks-desk.vercel.app (dashboard at https://veilbooks-desk.vercel.app/app). Use it for the recording if you prefer the deployed build to a local one.
+
 Have ready: `npm run dev` running, the QoreX wallet if you want to show key registration, and the README tx hash for the key registration.
 
 | Time | Show | Say |
