@@ -26,7 +26,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Veilbooks Desk: sealed payroll run with wallet and per-person envelopes" width="880">
+  <img src="docs/landing.png" alt="Veilbooks Desk landing page: encrypted invoices and payroll" width="880">
+</p>
+
+<p align="center">
+  <img src="docs/app.png" alt="Veilbooks Desk dashboard: payroll overview, sealed envelopes and who can read what" width="880">
 </p>
 
 ---
@@ -44,6 +48,7 @@
 - [Security](#security)
 - [Project structure](#project-structure)
 - [Limitations](#limitations)
+- [Testnet transactions](#testnet-transactions)
 - [How the Veilbooks projects connect](#how-the-veilbooks-projects-connect)
 
 ## Overview
@@ -183,6 +188,17 @@ veilbooks-desk/
 - **No money moves in Desk.** It exports a manifest for Veilbooks Rail. Settling on chain is not yet connected inside the app.
 - **Browser trust:** a malicious copy of the site could steal keys, so use a build you trust.
 - All keys and funds are for the testnet.
+
+## Testnet transactions
+
+Everything below ran on the QoreChain testnet (`qorechain-diana`) from one account, `qor1wzazq8gtxnuhq9mj5x6h5phenvvmxe8c0jwdyc`, which all three Veilbooks projects share. Each hash opens the transaction on the testnet node:
+
+| Step | Result | Transaction |
+| --- | --- | --- |
+| Register the account's ML-DSA-87 key with proof of possession | done, shared by all three projects | [`C42A7D47B91D1B9EB58809A4B7358C29E5F43EA20FE56E630F46496BBD31C49A`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/C42A7D47B91D1B9EB58809A4B7358C29E5F43EA20FE56E630F46496BBD31C49A) |
+| Register the ML-KEM-1024 encryption key | done, read back by the app | [`F4E2E9574C10DD6CE3D32F71DD25D8C780A945DABACA92996B17450D3663931F`](https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/F4E2E9574C10DD6CE3D32F71DD25D8C780A945DABACA92996B17450D3663931F) |
+
+To list every transaction of the account, run `curl "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?query=message.sender%3D%27qor1wzazq8gtxnuhq9mj5x6h5phenvvmxe8c0jwdyc%27"`. The node reports 21. A payment the chain refuses still lands as a successful transaction. The refusal is an `abstractaccount_execution_failed` event on it.
 
 ## How the Veilbooks projects connect
 
