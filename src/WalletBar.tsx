@@ -25,7 +25,8 @@ function loadKeys(address: string): SealKeyPair | null {
 
 /** Encryption-key registration for the account connected in the sidebar. Connecting itself lives in the sidebar wallet. */
 export default function WalletBar({ onChange }: { onChange: (w: WalletState | null) => void }) {
-  const { address } = useWallet();
+  const wallet = useWallet();
+  const address = wallet.viewOnly ? null : wallet.address;
   const [keys, setKeys] = useState<SealKeyPair | null>(null);
   const [registered, setRegistered] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
