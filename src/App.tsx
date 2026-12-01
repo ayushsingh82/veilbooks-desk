@@ -6,7 +6,7 @@ import Payroll from "./Payroll";
 import Checks from "./Checks";
 import WalletBar, { type WalletState } from "./WalletBar";
 import Dashboard from "./Dashboard";
-import { Cta, Features, Footer, Hero, Navbar, SectionHead, Split, Steps, Shell, Flow } from "./chrome";
+import { Card, Cta, Features, Footer, Hero, Navbar, SectionHead, Split, Steps, Shell, Flow } from "./chrome";
 
 type Role = "payee" | "auditor" | "stranger";
 type Tab = "invoice" | "payroll" | "checks";
@@ -15,7 +15,6 @@ export default function App() {
   const keys = useMemo(() => ({ payee: generateSealKeys(), auditor: generateSealKeys(), stranger: generateSealKeys() }), []);
   const [wallet, setWallet] = useState<WalletState | null>(null);
   const onWallet = useCallback((w: WalletState | null) => setWallet(w), []);
-  const [tab, setTab] = useState<Tab>("payroll");
   const [amount, setAmount] = useState("2500000");
   const [memo, setMemo] = useState("November services");
   const [recipientAddr, setRecipientAddr] = useState("");
@@ -59,7 +58,8 @@ export default function App() {
     }
   }
 
-  const go = (t: Tab) => { setTab(t); };
+  const path = typeof window !== "undefined" ? window.location.pathname.replace(/\/$/, "") : "";
+  const tab: Tab | "dashboard" = path === "/app/payroll" ? "payroll" : path === "/app/invoice" ? "invoice" : path === "/app/checks" ? "checks" : "dashboard";
   const isApp = typeof window !== "undefined" && window.location.pathname.startsWith("/app");
   return (
     <>
@@ -71,7 +71,7 @@ export default function App() {
           cta={isApp ? undefined : { label: "Dashboard", href: "/app" }}
         />
       )}
-      <Shell isApp={isApp} name="Veilbooks Desk" items={[{ label: "Dashboard", href: "#dashboard", icon: "chart" }, { label: "Workspace", href: "#work", icon: "layers" }]} resources={[["Threat model", "https://github.com/ayushsingh82/veilbooks-desk/blob/main/THREAT_MODEL.md"], ["README", "https://github.com/ayushsingh82/veilbooks-desk#readme"], ["Source", "https://github.com/ayushsingh82/veilbooks-desk"]]}>
+      <Shell isApp={isApp} name="Veilbooks Desk" items={[{ label: "Dashboard", href: "/app", icon: "chart" }, { label: "Payroll run", href: "/app/payroll", icon: "layers" }, { label: "Single invoice", href: "/app/invoice", icon: "file" }, { label: "Attack checks", href: "/app/checks", icon: "shield" }]} resources={[["Threat model", "https://github.com/ayushsingh82/veilbooks-desk/blob/main/THREAT_MODEL.md"], ["README", "https://github.com/ayushsingh82/veilbooks-desk#readme"], ["Source", "https://github.com/ayushsingh82/veilbooks-desk"]]}>
       <main>
       {!isApp && (
         <>
@@ -141,16 +141,25 @@ export default function App() {
       )}
       {isApp && (
         <>
+      {tab === "dashboard" && (
+        <>
       <SectionHead eyebrow="Dashboard" title="Your payroll at a glance" text="This is a real run, sealed in your browser with fresh keys. The key lookup is live." />
       <Dashboard />
-
-      <SectionHead id="work" eyebrow="Workspace" title="Try it yourself" text="Paste your own payroll, seal a single invoice, or run the attack checks." />
-      <div className="seg-tabs" role="tablist">
-        <button className={tab === "payroll" ? "on" : ""} onClick={() => go("payroll")}>Payroll run</button>
-        <button className={tab === "invoice" ? "on" : ""} onClick={() => go("invoice")}>Single invoice</button>
-        <button className={tab === "checks" ? "on" : ""} onClick={() => go("checks")}>Attack checks</button>
+      <div className="vb-cards">
+        <Card title="Payroll run" sub="Seal a run, open it as each person"><p style={{ margin: 0 }}><a href="/app/payroll">Open the payroll workspace</a></p></Card>
+        <Card title="Single invoice" sub="Seal one invoice to a registered key"><p style={{ margin: 0 }}><a href="/app/invoice">Open the invoice workspace</a></p></Card>
+        <Card title="Attack checks" sub="15 checks, run live"><p style={{ margin: 0 }}><a href="/app/checks">Run the checks</a></p></Card>
       </div>
-      <div className="vb-work">
+        </>
+      )}
+      {tab !== "dashboard" && (
+        <SectionHead
+          eyebrow="Workspace"
+          title={tab === "payroll" ? "Seal a payroll run" : tab === "invoice" ? "Seal a single invoice" : "Attack checks"}
+          text={tab === "payroll" ? "Paste your payroll, seal one envelope per person, then open it as each role." : tab === "invoice" ? "Seal one invoice to an address with a registered encryption key." : "Every attack must be refused and every control must work."}
+        />
+      )}
+      {tab !== "dashboard" && <div className="vb-work">
       <WalletBar onChange={onWallet} />
 
       {tab === "payroll" && <Payroll />}
@@ -189,7 +198,7 @@ export default function App() {
           )}
         </>
       )}
-      </div>
+      </div>}
         </>
       )}
       </main>
